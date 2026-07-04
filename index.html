@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>VidyaPath — AI Career Guidance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0F1E;
+    --card:#111827;
+    --card-alt:#0D1424;
+    --border:#1E293B;
+    --accent:#4F8EF7;
+    --accent-dim:#2C4A82;
+    --success:#10B981;
+    --warning:#F59E0B;
+    --danger:#EF4444;
+    --text:#E7ECF7;
+    --text-dim:#94A3B8;
+    --text-faint:#5B6B85;
+    --radius-card:12px;
+    --radius-btn:8px;
+    --radius-bubble:24px;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--bg);color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body[data-lang="hi"]{font-family:'Inter','Noto Sans Devanagari',sans-serif;}
+  body[data-lang="ta"]{font-family:'Inter','Noto Sans Tamil',sans-serif;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+  ::-webkit-scrollbar-thumb:hover{background:#2A3752;}
+
+  .app{display:flex;height:100vh;overflow:hidden;}
+
+  /* ---------- LEFT PANEL ---------- */
+  .left-panel{
+    width:280px;min-width:280px;height:100vh;overflow-y:auto;
+    background:var(--card-alt);border-right:1px solid var(--border);
+    padding:24px 18px;display:flex;flex-direction:column;gap:26px;
+    transition:transform .3s ease;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:42px;height:42px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),#7BB3FF);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;flex-shrink:0;
+    box-shadow:0 0 0 1px rgba(79,142,247,.25), 0 8px 20px -6px rgba(79,142,247,.6);
+  }
+  .brand-text .name{font-weight:800;font-size:18px;letter-spacing:.2px;}
+  .brand-text .tagline{font-size:12px;color:var(--text-dim);margin-top:2px;}
+
+  .lang-pills{display:flex;gap:6px;background:var(--card);padding:4px;border-radius:10px;border:1px solid var(--border);}
+  .lang-pill{
+    flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:12.5px;
+    font-weight:600;color:var(--text-dim);cursor:pointer;transition:all .3s ease;
+    border:1px solid transparent;
+  }
+  .lang-pill.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px -4px rgba(79,142,247,.7);}
+  .lang-pill:not(.active):hover{color:var(--text);background:rgba(255,255,255,.03);}
+
+  .side-section{display:flex;flex-direction:column;gap:10px;}
+  .side-label{
+    font-size:11px;font-weight:700;color:var(--text-faint);
+    letter-spacing:1.2px;text-transform:uppercase;
+  }
+  .chip-list{display:flex;flex-direction:column;gap:8px;}
+  .suggest-chip{
+    text-align:left;background:var(--card);border:1px solid var(--border);
+    color:var(--text-dim);padding:10px 12px;border-radius:var(--radius-card);
+    font-size:12.5px;line-height:1.4;cursor:pointer;transition:all .3s ease;
+  }
+  .suggest-chip:hover{border-color:var(--accent);color:var(--text);transform:translateX(2px);}
+
+  .left-footer{margin-top:auto;font-size:11px;color:var(--text-faint);line-height:1.5;padding-top:12px;border-top:1px solid var(--border);}
+
+  /* ---------- CENTER PANEL ---------- */
+  .center-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+  .chat-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 24px;border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,rgba(79,142,247,.06),transparent);
+    flex-shrink:0;
+  }
+  .chat-header .htitle{font-size:16px;font-weight:700;}
+  .chat-header .hsub{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .online-badge{
+    display:flex;align-items:center;gap:6px;font-size:12px;color:var(--success);
+    background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);
+    padding:5px 10px;border-radius:999px;font-weight:600;
+  }
+  .online-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px rgba(16,185,129,.25);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+  .header-toggles{display:none;gap:8px;}
+  .icon-btn{
+    width:34px;height:34px;border-radius:8px;background:var(--card);
+    border:1px solid var(--border);color:var(--text-dim);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+
+  .messages{flex:1;overflow-y:auto;scroll-behavior:smooth;padding:22px 24px;display:flex;flex-direction:column;gap:16px;}
+  .msg-row{display:flex;max-width:78%;animation:fadeIn .35s ease both;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .msg-row.user{align-self:flex-end;justify-content:flex-end;}
+  .msg-row.bot{align-self:flex-start;}
+
+  .bubble-user{
+    background:linear-gradient(135deg,var(--accent),#3E6FD1);
+    color:#fff;padding:12px 16px;border-radius:var(--radius-bubble) var(--radius-bubble) 4px var(--radius-bubble);
+    font-size:14px;line-height:1.5;
+  }
+  .bubble-bot{
+    background:var(--card);border:1px solid var(--border);
+    padding:16px 18px;border-radius:4px var(--radius-bubble) var(--radius-bubble) var(--radius-bubble);
+    font-size:14px;line-height:1.6;width:100%;
+  }
+  .bubble-bot.plain{white-space:pre-wrap;}
+  .kv-block{display:flex;flex-direction:column;gap:10px;}
+  .kv-row .kv-label{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:2px;}
+  .kv-row.topic .kv-label{color:var(--accent);}
+  .kv-row.answer .kv-label{color:var(--success);}
+  .kv-row.details .kv-label{color:#C4B5FD;}
+  .kv-row.tip .kv-label{color:var(--warning);}
+  .kv-row.next .kv-label{color:#5EEAD4;}
+  .kv-row ul{margin:4px 0 0 0;padding-left:18px;}
+  .kv-row li{margin-bottom:4px;color:var(--text);}
+  .kv-row .kv-body{color:var(--text);}
+
+  .typing-row{display:flex;align-items:center;gap:4px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:4px 20px 20px 20px;width:fit-content;}
+  .typing-dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim);animation:bounce 1.2s infinite;}
+  .typing-dot:nth-child(2){animation-delay:.2s;}
+  .typing-dot:nth-child(3){animation-delay:.4s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-5px);opacity:1;}}
+
+  .input-area{
+    flex-shrink:0;display:flex;gap:10px;padding:16px 24px;
+    border-top:1px solid var(--border);background:var(--card-alt);
+  }
+  .input-area input{
+    flex:1;background:var(--card);border:1px solid var(--border);
+    color:var(--text);padding:13px 16px;border-radius:14px;font-size:14px;
+    outline:none;transition:border-color .3s ease;font-family:inherit;
+  }
+  .input-area input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,247,.15);}
+  .send-btn{
+    width:48px;height:48px;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),#3E6FD1);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    box-shadow:0 6px 18px -6px rgba(79,142,247,.7);transition:transform .2s ease,box-shadow .3s ease;
+  }
+  .send-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -6px rgba(79,142,247,.9);}
+  .send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+  /* ---------- RIGHT PANEL ---------- */
+  .right-panel{
+    width:300px;min-width:300px;height:100vh;overflow-y:auto;
+    background:var(--card-alt);border-left:1px solid var(--border);
+    padding:22px 18px;display:flex;flex-direction:column;gap:22px;
+    transition:transform .3s ease;
+  }
+  .panel-heading{font-size:11px;font-weight:700;color:var(--text-faint);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px;}
+  .profile-grid{display:flex;flex-direction:column;gap:8px;}
+  .profile-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius-card);
+    padding:10px 12px;animation:slideIn .35s ease both;
+  }
+  @keyframes slideIn{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+  .profile-card .pf-label{font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.6px;font-weight:700;}
+  .profile-card .pf-value{font-size:13.5px;margin-top:3px;font-weight:600;}
+  .profile-empty{font-size:12.5px;color:var(--text-faint);font-style:italic;}
+
+  .mood-badge{
+    display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--radius-card);padding:14px;
+  }
+  .mood-emoji{font-size:26px;}
+  .mood-name{font-weight:700;font-size:14px;}
+  .mood-sub{font-size:11px;color:var(--text-dim);}
+
+  .stats-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-card);padding:14px;display:flex;flex-direction:column;gap:12px;}
+  .stat-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+  .stat-num{font-weight:800;font-size:18px;color:var(--accent);}
+  .topic-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .topic-chip{
+    font-size:11px;background:rgba(79,142,247,.12);color:#9DC2FF;
+    border:1px solid rgba(79,142,247,.3);padding:4px 9px;border-radius:999px;font-weight:600;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  .backdrop{display:none;}
+  @media (max-width:768px){
+    .header-toggles{display:flex;}
+    .left-panel,.right-panel{
+      position:fixed;top:0;bottom:0;z-index:40;box-shadow:0 0 40px rgba(0,0,0,.5);
+    }
+    .left-panel{left:0;transform:translateX(-100%);}
+    .right-panel{right:0;transform:translateX(100%);}
+    .left-panel.open,.right-panel.open{transform:translateX(0);}
+    .backdrop.show{
+      display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;
+    }
+    .msg-row{max-width:92%;}
+    .chat-header .hsub{display:none;}
+  }
+</style>
+</head>
+<body data-lang="en">
+
+<!--
+  ================================================================
+  VidyaPath — Multilingual AI Career Guidance Chatbot
+  Architecture: RAG + LLM + Emotion AI + Profile Extraction
+
+  Flow:
+  1. User message  -> Emotion Detection (lexicon-based, pure JS)
+  2. User message  -> TF-IDF retrieval -> top-3 relevant knowledge chunks
+  3. Profile extraction -> Groq API call (structured JSON output, slot filling)
+  4. Dynamic prompt construction -> RAG context + emotion tone + language + profile
+  5. Main Groq API call -> structured key/value response (LLM inference on Groq LPU)
+  6. Render parsed response -> update profile panel + emotion badge + session stats
+
+  Tech stack:
+  - LLM Inference: Groq API, model "llama-3.1-8b-instant" (LPU hardware, low latency)
+  - RAG: TF-IDF vectorization + cosine similarity, implemented in pure JavaScript
+  - NLP Profile Extraction: secondary Groq call, structured JSON slot filling
+  - Emotion Detection: lexicon-based classifier, 5 states -> adaptive prompt tone
+  - Multilingual NLP: LLM-native translation via prompt engineering (EN / HI / TA)
+  - Frontend: vanilla JS + CSS3, zero framework, zero build step, single file
+  - Hosting: Firebase Hosting (static CDN) — see firebase.json
+  ================================================================
+-->
+
+<div class="app">
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- LEFT PANEL -->
+  <aside class="left-panel" id="leftPanel">
+    <div class="brand">
+      <div class="brand-mark">🧭</div>
+      <div class="brand-text">
+        <div class="name">VidyaPath</div>
+        <div class="tagline" id="tTagline">Your AI Career Guide</div>
+      </div>
+    </div>
+
+    <div class="lang-pills" id="langPills">
+      <div class="lang-pill active" data-lang="en">English</div>
+      <div class="lang-pill" data-lang="hi">हिंदी</div>
+      <div class="lang-pill" data-lang="ta">தமிழ்</div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-label" id="tTryAsking">TRY ASKING</div>
+      <div class="chip-list" id="chipList"></div>
+    </div>
+
+    <div class="left-footer" id="tFooter">
+      AI-generated guidance. Please verify with your school counselor before making decisions.
+    </div>
+  </aside>
+
+  <!-- CENTER PANEL -->
+  <main class="center-panel">
+    <div class="chat-header">
+      <div class="header-toggles">
+        <div class="icon-btn" id="openLeft">☰</div>
+      </div>
+      <div>
+        <div class="htitle" id="tHeaderTitle">VidyaPath</div>
+        <div class="hsub" id="tHeaderSub">AI Career Guidance Assistant</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="online-badge"><span class="online-dot"></span><span id="tOnline">Online</span></div>
+        <div class="header-toggles">
+          <div class="icon-btn" id="openRight">👤</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+      <input type="text" id="chatInput" placeholder="Ask about streams, exams, careers..." autocomplete="off" />
+      <button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel" id="rightPanel">
+    <div>
+      <div class="panel-heading" id="tProfileTitle">Student Profile</div>
+      <div class="profile-grid" id="profileGrid">
+        <div class="profile-empty" id="profileEmptyMsg">Chat with VidyaPath and your profile will appear here.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-heading" id="tMoodTitle">Mood</div>
+      <div class="mood-badge">
+        <div class="mood-emoji" id="moodEmoji">😐</div>
+        <div>
+          <div class="mood-name" id="moodName">Neutral</div>
+          <div class="mood-sub" id="moodSub">Detected from your messages</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-heading" id="tStatsTitle">Session Stats</div>
+      <div class="stats-box">
+        <div class="stat-line"><span id="tMessagesLabel">Messages</span><span class="stat-num" id="statMessages">0</span></div>
+        <div>
+          <div class="stat-line" style="margin-bottom:8px;"><span id="tTopicsLabel">Topics Covered</span></div>
+          <div class="topic-chips" id="topicChips"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+/* ================================================================
+   KNOWLEDGE BASE — embedded JSON, used as the RAG corpus.
+   Each entry is one retrievable "chunk". Written for Indian
+   Class 8-12 students exploring streams, exams, and schemes.
+   ================================================================ */
+const KNOWLEDGE_BASE = [
+  { id:"sci-pcb", category:"Streams", content:"Science with PCB (Physics, Chemistry, Biology) is chosen by students aiming for medicine, dentistry, pharmacy, nursing, biotechnology, or veterinary science. It opens doors to NEET, and careers as a doctor, physiotherapist, microbiologist, or biomedical researcher." },
+  { id:"sci-pcm", category:"Streams", content:"Science with PCM (Physics, Chemistry, Mathematics) suits students interested in engineering, architecture, defence services, or pure sciences. It is the required combination for JEE Main and JEE Advanced, and leads to careers in engineering, data science, aviation, and research." },
+  { id:"commerce", category:"Streams", content:"Commerce stream covers Accountancy, Business Studies, and Economics, sometimes with Mathematics. It leads to careers as a Chartered Accountant, Company Secretary, banker, economist, or entrepreneur, and is the pathway toward CA, CS, CMA and CAT-based MBA admissions." },
+  { id:"arts", category:"Streams", content:"Arts or Humanities stream includes History, Political Science, Sociology, Psychology, and Geography. It builds strong foundations for law (via CLAT), civil services (UPSC), journalism, design, social work, and psychology careers, and is far more flexible than commonly believed." },
+  { id:"vocational", category:"Streams", content:"Vocational streams combine academics with hands-on skill training in fields like IT, healthcare, retail, tourism, or automotive technology under NSQF (National Skills Qualification Framework). They lead directly to employment or can be paired with ITI and diploma certifications." },
+  { id:"jee", category:"Exams", content:"JEE (Joint Entrance Examination) has two stages: JEE Main for NITs, IIITs, and CFTIs, and JEE Advanced for admission to the IITs. It tests Physics, Chemistry, and Mathematics from the Class 11-12 syllabus and is attempted after choosing the Science PCM stream." },
+  { id:"neet", category:"Exams", content:"NEET (National Eligibility cum Entrance Test) is the single entrance exam for MBBS, BDS, and AYUSH courses across India. It requires Physics, Chemistry, and Biology from the PCB stream and is conducted once a year by NTA." },
+  { id:"clat", category:"Exams", content:"CLAT (Common Law Admission Test) is the gateway to National Law Universities for 5-year integrated law programs (BA LLB and similar). It tests English, legal reasoning, logical reasoning, general knowledge, and mathematics, and is commonly attempted by Arts and Commerce students." },
+  { id:"cat", category:"Exams", content:"CAT (Common Admission Test) is required for admission to IIMs and top MBA programs in India. It tests Verbal Ability, Data Interpretation & Logical Reasoning, and Quantitative Ability, and is usually attempted after a bachelor's degree, often by Commerce graduates." },
+  { id:"nda", category:"Exams", content:"NDA (National Defence Academy) exam leads to a career as an officer in the Army, Navy, or Air Force. Candidates from PCM or Arts backgrounds can apply after Class 12, and selection also includes an SSB interview testing physical and psychological fitness." },
+  { id:"cuet", category:"Exams", content:"CUET (Common University Entrance Test) is required for admission to central universities and many state and private universities across most undergraduate courses, regardless of stream, making it a common gateway after Class 12." },
+  { id:"nsp", category:"Scholarships", content:"The National Scholarship Portal (NSP) is a single-window platform where students can apply for central and state government scholarships based on merit, means, category, or minority status, covering pre-matric, post-matric, and college-level support." },
+  { id:"pmms", category:"Scholarships", content:"The Prime Minister's Scholarship Scheme (PMMS) supports the wards of ex-servicemen, police personnel, and paramilitary forces for professional degree courses, providing financial assistance to help cover tuition and living costs during higher education." },
+  { id:"state-scholarships", category:"Scholarships", content:"Most Indian states run their own scholarship schemes for SC/ST/OBC/EWS students, girl children, and meritorious students, often covering tuition fee reimbursement, hostel allowance, or laptop/cycle schemes; details vary by state education department." },
+  { id:"iti", category:"Vocational Pathways", content:"ITI (Industrial Training Institute) courses are 6 month to 2 year certificate programs in trades like electrician, fitter, welder, and computer operator, available after Class 8 or 10, offering a fast route into skilled employment or further diploma study." },
+  { id:"diploma", category:"Vocational Pathways", content:"Polytechnic diploma courses (3 years, after Class 10) in engineering branches like Mechanical, Civil, Electrical, or Computer Science let students enter the workforce early or use lateral entry to join the second year of a B.Tech degree." },
+  { id:"pmkvy", category:"Skill Schemes", content:"PMKVY (Pradhan Mantri Kaushal Vikas Yojana) is a government skill development scheme offering free short-term training and certification in trades such as beauty and wellness, retail, healthcare, and IT, aimed at improving employability for youth." },
+  { id:"ddugky", category:"Skill Schemes", content:"DDU-GKY (Deen Dayal Upadhyaya Grameen Kaushalya Yojana) is a placement-linked skill training scheme for rural youth aged 15-35 from poor families, offering training plus guaranteed job placement assistance after certification." },
+  { id:"standup-india", category:"Entrepreneurship", content:"Stand-Up India scheme provides bank loans between 10 lakh and 1 crore to at least one woman and one SC/ST borrower per bank branch for setting up a greenfield enterprise in manufacturing, services, or trading." },
+  { id:"mudra", category:"Entrepreneurship", content:"Pradhan Mantri Mudra Yojana (PMMY) offers collateral-free loans up to 10 lakh to small and micro enterprises, including women entrepreneurs, under three categories: Shishu, Kishor, and Tarun, based on the funding stage of the business." },
+  { id:"subjects-8-10", category:"Subject Guidance", content:"From Class 8 to 10, subject choices are limited (typically no stream selection yet), but performance in Mathematics and Science strongly influences eligibility for PCM/PCB later, while strong language and social science scores support Arts and Commerce readiness." },
+  { id:"subjects-11-12", category:"Subject Guidance", content:"Class 11-12 subject combinations directly map to career paths: PCM to engineering/architecture, PCB to medical/life sciences, Commerce with Maths to finance/economics, Commerce without Maths to CA/CS/business, and Arts/Humanities to law/civil services/design/psychology." }
+];
+
+/* ================================================================
+   TF-IDF RAG IMPLEMENTATION
+   Computes term frequency x inverse document frequency over the
+   KNOWLEDGE_BASE corpus, then retrieves the top-K chunks most
+   similar to a user query via cosine similarity. Pure JS, no deps.
+   ================================================================ */
+const STOPWORDS = new Set(["the","a","an","is","are","was","were","in","on","of","for","to","and","or","with","what","which","how","do","does","should","i","my","me","can","will","it","this","that","be","by","as","at"]);
+
+function tokenize(text){
+  return (text.toLowerCase().match(/[a-z0-9\u0B80-\u0BFF\u0900-\u097F]+/g) || [])
+    .filter(t => t.length > 1 && !STOPWORDS.has(t));
+}
+
+function buildTfidfIndex(docs){
+  const docsTokens = docs.map(d => tokenize(d.content));
+  const N = docs.length;
+  const df = {};
+  docsTokens.forEach(tokens => {
+    new Set(tokens).forEach(term => { df[term] = (df[term] || 0) + 1; });
+  });
+  const idf = {};
+  Object.keys(df).forEach(term => { idf[term] = Math.log((N + 1) / (df[term] + 1)) + 1; });
+
+  const docVectors = docsTokens.map(tokens => {
+    const tf = {};
+    tokens.forEach(t => { tf[t] = (tf[t] || 0) + 1; });
+    const vec = {};
+    let norm = 0;
+    Object.keys(tf).forEach(term => {
+      const w = (tf[term] / tokens.length) * (idf[term] || 0);
+      vec[term] = w;
+      norm += w * w;
+    });
+    return { vec, norm: Math.sqrt(norm) || 1 };
+  });
+
+  return { idf, docVectors };
+}
+
+const TFIDF_INDEX = buildTfidfIndex(KNOWLEDGE_BASE);
+
+// Computes term frequency x inverse document frequency, then
+// returns top-K knowledge chunks via cosine similarity scoring.
+function tfidfRetrieve(query, topK = 3){
+  const qTokens = tokenize(query);
+  if (qTokens.length === 0) return [];
+  const qtf = {};
+  qTokens.forEach(t => { qtf[t] = (qtf[t] || 0) + 1; });
+  const qVec = {};
+  let qNorm = 0;
+  Object.keys(qtf).forEach(term => {
+    const w = (qtf[term] / qTokens.length) * (TFIDF_INDEX.idf[term] || 0);
+    qVec[term] = w;
+    qNorm += w * w;
+  });
+  qNorm = Math.sqrt(qNorm) || 1;
+
+  const scores = KNOWLEDGE_BASE.map((doc, i) => {
+    const { vec, norm } = TFIDF_INDEX.docVectors[i];
+    let dot = 0;
+    Object.keys(qVec).forEach(term => {
+      if (vec[term]) dot += qVec[term] * vec[term];
+    });
+    const sim = dot / (qNorm * norm);
+    return { doc, score: sim };
+  });
+
+  return scores.sort((a, b) => b.score - a.score).slice(0, topK).filter(s => s.score > 0);
+}
+
+/* ================================================================
+   EMOTION DETECTION
+   Lexicon-based classifier mapping keyword sets (English, Tamil,
+   Hindi) to 5 emotional states. Drives adaptive prompt tone.
+   ================================================================ */
+const EMOTION_LEXICON = {
+  sad:      ["failed", "rejected", "hopeless", "can't", "cant", "gave up", "தோல்வி", "निराश", "उदास"],
+  anxious:  ["worried", "scared", "pressure", "stress", "fear", "nervous", "கஷ்டம்", "கவலை", "डर", "चिंता"],
+  confused: ["don't know", "dont know", "confused", "not sure", "what should", "help me decide", "தெரியவில்லை", "குழப்பம்", "समझ नहीं", "उलझन"],
+  excited:  ["excited", "love", "passionate", "want to become", "dream", "விரும்புகிறேன்", "உற்சாகம்", "चाहता हूं", "उत्साहित"],
+  neutral:  []
+};
+
+function detectEmotion(text){
+  const lower = text.toLowerCase();
+  const scores = { sad:0, anxious:0, confused:0, excited:0 };
+  Object.keys(scores).forEach(emo => {
+    EMOTION_LEXICON[emo].forEach(kw => {
+      if (lower.includes(kw.toLowerCase())) scores[emo] += 1;
+    });
+  });
+  let best = "neutral", bestScore = 0;
+  Object.keys(scores).forEach(emo => {
+    if (scores[emo] > bestScore){ best = emo; bestScore = scores[emo]; }
+  });
+  return best;
+}
+
+/* ================================================================
+   GROQ API CONFIG
+   Add your own key below. NOTE: this calls Groq directly from the
+   browser, so the key is visible to anyone viewing page source —
+   fine for a personal demo/portfolio build, not for production
+   with real users. For production, proxy this through a backend.
+   ================================================================ */
+const GROQ_API_KEY = "PASTE_YOUR_NEW_KEY_HERE";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = "llama-3.1-8b-instant"; // 500+ tokens/sec on Groq LPU hardware
+
+/* ================================================================
+   DYNAMIC SYSTEM PROMPT
+   Combines RAG context + emotion tone + language instruction +
+   live student profile into one system prompt per turn.
+   ================================================================ */
+function buildSystemPrompt(languageLabel, emotion, context, profile){
+  return `You are VidyaPath, an expert AI career guidance assistant for Indian students (Class 8-12).
+
+LANGUAGE RULE: ALWAYS respond ONLY in ${languageLabel}. Never switch languages under any circumstance.
+
+EMOTION TONE: Student seems ${emotion}.
+${emotion === 'confused' ? 'Be extra clear, use simple words, break down options step by step.' : ''}
+${emotion === 'anxious' ? 'Be warm, reassuring and encouraging. Reduce pressure.' : ''}
+${emotion === 'excited' ? 'Match their energy, be enthusiastic and motivating.' : ''}
+${emotion === 'sad' ? 'Be empathetic and supportive. Show there are always options.' : ''}
+
+STUDENT PROFILE: ${JSON.stringify(profile)}
+
+KNOWLEDGE BASE CONTEXT:
+${context || "(no directly matching entries — answer from general career-guidance knowledge)"}
+
+RESPONSE FORMAT — strictly follow this every time:
+📌 Topic: <main topic in ${languageLabel}>
+✅ Answer: <direct answer in 1-2 lines>
+📚 Details:
+• <point 1>
+• <point 2>
+• <point 3>
+💡 Tip: <one actionable tip>
+🔗 Next Step: <what the student should do next>
+
+Rules:
+- Never use hyphens (— or --) as bullets, always use •
+- Never respond in plain paragraphs
+- Keep every point short and student-friendly
+- Always respond in ${languageLabel} only`;
+}
+
+const LANGUAGE_LABEL = { en: "English", hi: "Hindi (हिंदी)", ta: "Tamil (தமிழ்)" };
+
+/* ================================================================
+   GROQ API — PROFILE EXTRACTION CALL
+   After every user message, a lightweight structured-JSON call
+   extracts student profile fields via slot filling, merging into
+   the running profile without overwriting known values with null.
+   ================================================================ */
+async function extractProfile(message, currentProfile){
+  try{
+    const res = await fetch(GROQ_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{
+          role: "user",
+          content: `Extract student profile from this message. Return ONLY valid JSON with these fields (null if not found): {"name":null,"grade":null,"stream":null,"gender":null,"interests":null,"career_goal":null}. Message: "${message.replace(/"/g, "'")}"`
+        }],
+        max_tokens: 200,
+        temperature: 0
+      })
+    });
+    if (!res.ok) throw new Error("profile extraction failed: " + res.status);
+    const data = await res.json();
+    let raw = data.choices[0].message.content.trim();
+    raw = raw.replace(/```json|```/g, "").trim();
+    const extracted = JSON.parse(raw);
+    // Merge — never overwrite existing non-null values with null
+    const merged = {};
+    Object.keys(currentProfile).forEach(k => {
+      merged[k] = currentProfile[k] || extracted[k] || null;
+    });
+    return merged;
+  } catch(err){
+    console.warn("extractProfile error:", err);
+    return currentProfile; // fail quietly, keep existing profile
+  }
+}
+
+/* ================================================================
+   GROQ API — MAIN CHAT CALL
+   ================================================================ */
+async function callGroqChat(systemPrompt, history, userMessage){
+  const messages = [{ role: "system", content: systemPrompt }];
+  history.slice(-6).forEach(h => messages.push({ role: h.role, content: h.content }));
+  messages.push({ role: "user", content: userMessage });
+
+  const res = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${GROQ_API_KEY}`
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages,
+      max_tokens: 1000,
+      temperature: 0.7
+    })
+  });
+  if (!res.ok){
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Groq API error ${res.status}: ${errText.slice(0,200)}`);
+  }
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+/* ================================================================
+   UI TEXT / TRANSLATIONS
+   ================================================================ */
+const UI_TEXT = {
+  en: {
+    tagline: "Your AI Career Guide",
+    tryAsking: "TRY ASKING",
+    suggestions: [
+      "Science or Commerce after 10th — which is better for me?",
+      "How do I prepare for JEE?",
+      "What scholarships can I apply for?",
+      "What diploma courses are there after 12th?",
+      "I want to become a doctor, what should I study?"
+    ],
+    placeholder: "Ask about streams, exams, careers...",
+    headerTitle: "VidyaPath",
+    headerSub: "AI Career Guidance Assistant",
+    online: "Online",
+    profileTitle: "Student Profile",
+    profileEmpty: "Chat with VidyaPath and your profile will appear here.",
+    fields: { name:"Name", grade:"Grade", stream:"Stream", gender:"Gender", interests:"Interests", career_goal:"Career Goal" },
+    moodTitle: "Mood",
+    moodSub: "Detected from your messages",
+    moods: { confused:"Confused", excited:"Excited", anxious:"Anxious", neutral:"Neutral", sad:"Sad" },
+    moodEmoji: { confused:"😕", excited:"😊", anxious:"😟", neutral:"😐", sad:"😢" },
+    statsTitle: "Session Stats",
+    messagesLabel: "Messages",
+    topicsLabel: "Topics Covered",
+    footer: "AI-generated guidance. Please verify with your school counselor before making decisions.",
+    typingLabel: "VidyaPath is typing",
+    errorMsg: "⚠️ Couldn't reach VidyaPath's AI right now. Make sure a valid Groq API key is set in the code, then try again."
+  },
+  hi: {
+    tagline: "आपका एआई करियर मार्गदर्शक",
+    tryAsking: "यह पूछें",
+    suggestions: [
+      "10वीं के बाद साइंस लूं या कॉमर्स?",
+      "JEE की तैयारी कैसे करूं?",
+      "मुझे कौन सी छात्रवृत्ति मिल सकती है?",
+      "12वीं के बाद कौन से डिप्लोमा कोर्स हैं?",
+      "मुझे डॉक्टर बनना है, क्या पढ़ूं?"
+    ],
+    placeholder: "स्ट्रीम, परीक्षा, करियर के बारे में पूछें...",
+    headerTitle: "VidyaPath",
+    headerSub: "एआई करियर मार्गदर्शन सहायक",
+    online: "ऑनलाइन",
+    profileTitle: "छात्र प्रोफ़ाइल",
+    profileEmpty: "VidyaPath से बात करें, आपकी प्रोफ़ाइल यहाँ दिखेगी।",
+    fields: { name:"नाम", grade:"कक्षा", stream:"स्ट्रीम", gender:"लिंग", interests:"रुचियां", career_goal:"करियर लक्ष्य" },
+    moodTitle: "मनोदशा",
+    moodSub: "आपके संदेशों से पहचानी गई",
+    moods: { confused:"असमंजस", excited:"उत्साहित", anxious:"चिंतित", neutral:"सामान्य", sad:"उदास" },
+    moodEmoji: { confused:"😕", excited:"😊", anxious:"😟", neutral:"😐", sad:"😢" },
+    statsTitle: "सत्र आँकड़े",
+    messagesLabel: "संदेश",
+    topicsLabel: "कवर किए गए विषय",
+    footer: "यह एआई-जनित मार्गदर्शन है। निर्णय लेने से पहले अपने स्कूल काउंसलर से सलाह लें।",
+    typingLabel: "VidyaPath लिख रहा है",
+    errorMsg: "⚠️ अभी VidyaPath की एआई से संपर्क नहीं हो पाया। कोड में सही Groq API key डालें और फिर कोशिश करें।"
+  },
+  ta: {
+    tagline: "உங்கள் AI தொழில் வழிகாட்டி",
+    tryAsking: "இதைக் கேளுங்கள்",
+    suggestions: [
+      "10வது க்குப் பிறகு சயின்ஸ் எடுக்கலாமா அல்லது காமர்ஸ்?",
+      "JEE தேர்வுக்கு எப்படி தயார் ஆவது?",
+      "எனக்கு எந்த scholarship கிடைக்கும்?",
+      "12வது க்குப் பிறகு diploma courses என்னென்ன?",
+      "நான் டாக்டர் ஆக விரும்புகிறேன், என்ன படிக்கணும்?"
+    ],
+    placeholder: "stream, exam, career பற்றி கேளுங்கள்...",
+    headerTitle: "VidyaPath",
+    headerSub: "AI தொழில் வழிகாட்டி உதவியாளர்",
+    online: "ஆன்லைன்",
+    profileTitle: "மாணவர் விவரம்",
+    profileEmpty: "VidyaPath உடன் பேசுங்கள், உங்கள் விவரம் இங்கே தெரியும்.",
+    fields: { name:"பெயர்", grade:"வகுப்பு", stream:"ஸ்ட்ரீம்", gender:"பாலினம்", interests:"ஆர்வங்கள்", career_goal:"தொழில் இலக்கு" },
+    moodTitle: "மனநிலை",
+    moodSub: "உங்கள் செய்திகளில் இருந்து கண்டறியப்பட்டது",
+    moods: { confused:"குழப்பம்", excited:"உற்சாகம்", anxious:"கவலை", neutral:"சாதாரணம்", sad:"சோகம்" },
+    moodEmoji: { confused:"😕", excited:"😊", anxious:"😟", neutral:"😐", sad:"😢" },
+    statsTitle: "அமர்வு புள்ளிவிவரம்",
+    messagesLabel: "செய்திகள்",
+    topicsLabel: "பேசப்பட்ட தலைப்புகள்",
+    footer: "இது AI உருவாக்கிய வழிகாட்டுதல். முடிவெடுப்பதற்கு முன் உங்கள் பள்ளி counselor-ஐ அணுகவும்.",
+    typingLabel: "VidyaPath தட்டச்சு செய்கிறது",
+    errorMsg: "⚠️ இப்போது VidyaPath AI-ஐ அணுக முடியவில்லை. கோட்-இல் சரியான Groq API key-ஐ சேர்த்து மீண்டும் முயற்சிக்கவும்."
+  }
+};
+
+/* ================================================================
+   APP STATE
+   ================================================================ */
+let selectedLanguage = "en";
+let history = [];              // [{role:'user'|'assistant', content:string}]
+let profile = { name:null, grade:null, stream:null, gender:null, interests:null, career_goal:null };
+let messagesCount = 0;
+let topicsCovered = new Set();
+let isSending = false;
+
+/* ================================================================
+   DOM REFS
+   ================================================================ */
+const el = id => document.getElementById(id);
+const messagesEl = el("messages");
+const chatInput = el("chatInput");
+const sendBtn = el("sendBtn");
+
+/* ================================================================
+   RENDERING
+   ================================================================ */
+function scrollToBottom(){
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function addUserBubble(text){
+  const row = document.createElement("div");
+  row.className = "msg-row user";
+  row.innerHTML = `<div class="bubble-user"></div>`;
+  row.querySelector(".bubble-user").textContent = text;
+  messagesEl.appendChild(row);
+  scrollToBottom();
+}
+
+// Parses the structured 📌/✅/📚/💡/🔗 response format into
+// labeled sections; falls back to plain rendering if the model
+// didn't follow the format exactly.
+function parseStructuredReply(text){
+  const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+  const out = { topic:"", answer:"", details:[], tip:"", next:"" };
+  let mode = null;
+  let matched = false;
+
+  lines.forEach(line => {
+    if (line.startsWith("📌")){ out.topic = line.replace(/^📌\s*(Topic:)?/i, "").trim(); mode = null; matched = true; }
+    else if (line.startsWith("✅")){ out.answer = line.replace(/^✅\s*(Answer:)?/i, "").trim(); mode = null; matched = true; }
+    else if (line.startsWith("📚")){ mode = "details"; matched = true; }
+    else if (line.startsWith("💡")){ out.tip = line.replace(/^💡\s*(Tip:)?/i, "").trim(); mode = null; matched = true; }
+    else if (line.startsWith("🔗")){ out.next = line.replace(/^🔗\s*(Next Step:)?/i, "").trim(); mode = null; matched = true; }
+    else if (line.startsWith("•") && mode === "details"){ out.details.push(line.replace(/^•\s*/, "")); }
+    else if (mode === "details"){ out.details.push(line.replace(/^[-•]\s*/, "")); }
+  });
+
+  return matched ? out : null;
+}
+
+function renderBotBubble(rawText){
+  const row = document.createElement("div");
+  row.className = "msg-row bot";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble-bot";
+
+  const parsed = parseStructuredReply(rawText);
+  if (parsed){
+    bubble.innerHTML = `
+      <div class="kv-block">
+        ${parsed.topic ? `<div class="kv-row topic"><div class="kv-label">📌 Topic</div><div class="kv-body"></div></div>` : ""}
+        ${parsed.answer ? `<div class="kv-row answer"><div class="kv-label">✅ Answer</div><div class="kv-body"></div></div>` : ""}
+        ${parsed.details.length ? `<div class="kv-row details"><div class="kv-label">📚 Details</div><ul></ul></div>` : ""}
+        ${parsed.tip ? `<div class="kv-row tip"><div class="kv-label">💡 Tip</div><div class="kv-body"></div></div>` : ""}
+        ${parsed.next ? `<div class="kv-row next"><div class="kv-label">🔗 Next Step</div><div class="kv-body"></div></div>` : ""}
+      </div>`;
+    const bodies = bubble.querySelectorAll(".kv-body");
+    let bi = 0;
+    if (parsed.topic) bodies[bi++].textContent = parsed.topic;
+    if (parsed.answer) bodies[bi++].textContent = parsed.answer;
+    if (parsed.details.length){
+      const ul = bubble.querySelector(".kv-row.details ul");
+      parsed.details.forEach(d => {
+        const li = document.createElement("li");
+        li.textContent = d;
+        ul.appendChild(li);
+      });
+    }
+    if (parsed.tip) bodies[bi++].textContent = parsed.tip;
+    if (parsed.next) bodies[bi++].textContent = parsed.next;
+  } else {
+    bubble.classList.add("plain");
+    bubble.textContent = rawText;
+  }
+
+  row.appendChild(bubble);
+  messagesEl.appendChild(row);
+  scrollToBottom();
+}
+
+let typingRowEl = null;
+function showTyping(){
+  typingRowEl = document.createElement("div");
+  typingRowEl.className = "msg-row bot";
+  typingRowEl.innerHTML = `<div class="typing-row"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  messagesEl.appendChild(typingRowEl);
+  scrollToBottom();
+}
+function hideTyping(){
+  if (typingRowEl){ typingRowEl.remove(); typingRowEl = null; }
+}
+
+function renderProfile(){
+  const t = UI_TEXT[selectedLanguage];
+  const grid = el("profileGrid");
+  const entries = Object.entries(profile).filter(([,v]) => v);
+  if (entries.length === 0){
+    grid.innerHTML = `<div class="profile-empty">${t.profileEmpty}</div>`;
+    return;
+  }
+  grid.innerHTML = "";
+  entries.forEach(([key, val]) => {
+    const card = document.createElement("div");
+    card.className = "profile-card";
+    card.innerHTML = `<div class="pf-label"></div><div class="pf-value"></div>`;
+    card.querySelector(".pf-label").textContent = t.fields[key] || key;
+    card.querySelector(".pf-value").textContent = val;
+    grid.appendChild(card);
+  });
+}
+
+function renderMood(emotion){
+  const t = UI_TEXT[selectedLanguage];
+  el("moodEmoji").textContent = t.moodEmoji[emotion];
+  el("moodName").textContent = t.moods[emotion];
+  el("moodSub").textContent = t.moodSub;
+}
+
+function renderStats(){
+  el("statMessages").textContent = messagesCount;
+  const box = el("topicChips");
+  box.innerHTML = "";
+  Array.from(topicsCovered).forEach(topic => {
+    const chip = document.createElement("span");
+    chip.className = "topic-chip";
+    chip.textContent = topic;
+    box.appendChild(chip);
+  });
+}
+
+function renderSuggestions(){
+  const t = UI_TEXT[selectedLanguage];
+  const list = el("chipList");
+  list.innerHTML = "";
+  t.suggestions.forEach(s => {
+    const chip = document.createElement("div");
+    chip.className = "suggest-chip";
+    chip.textContent = s;
+    chip.onclick = () => { chatInput.value = s; chatInput.focus(); };
+    list.appendChild(chip);
+  });
+}
+
+function applyTranslations(){
+  const t = UI_TEXT[selectedLanguage];
+  document.body.setAttribute("data-lang", selectedLanguage);
+  el("tTagline").textContent = t.tagline;
+  el("tTryAsking").textContent = t.tryAsking;
+  el("tFooter").textContent = t.footer;
+  el("tHeaderTitle").textContent = t.headerTitle;
+  el("tHeaderSub").textContent = t.headerSub;
+  el("tOnline").textContent = t.online;
+  el("tProfileTitle").textContent = t.profileTitle;
+  el("tMoodTitle").textContent = t.moodTitle;
+  el("tStatsTitle").textContent = t.statsTitle;
+  el("tMessagesLabel").textContent = t.messagesLabel;
+  el("tTopicsLabel").textContent = t.topicsLabel;
+  chatInput.placeholder = t.placeholder;
+  renderSuggestions();
+  renderProfile();
+  renderMood(lastEmotion);
+}
+
+/* ================================================================
+   LANGUAGE SWITCHING
+   ================================================================ */
+let lastEmotion = "neutral";
+
+document.querySelectorAll(".lang-pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    selectedLanguage = pill.getAttribute("data-lang");
+    document.querySelectorAll(".lang-pill").forEach(p => p.classList.toggle("active", p === pill));
+    applyTranslations();
+  });
+});
+
+/* ================================================================
+   CHAT SEND FLOW
+   ================================================================ */
+async function sendMessage(){
+  const text = chatInput.value.trim();
+  if (!text || isSending) return;
+  isSending = true;
+  sendBtn.disabled = true;
+  chatInput.value = "";
+
+  addUserBubble(text);
+  history.push({ role: "user", content: text });
+  messagesCount++;
+
+  // 1. Emotion detection
+  lastEmotion = detectEmotion(text);
+  renderMood(lastEmotion);
+
+  // 2. TF-IDF RAG retrieval — top 3 relevant knowledge chunks
+  const retrieved = tfidfRetrieve(text, 3);
+  const context = retrieved.map(r => `- ${r.doc.content}`).join("\n");
+  retrieved.forEach(r => topicsCovered.add(r.doc.category));
+  renderStats();
+
+  showTyping();
+
+  try{
+    // 3. Profile extraction (structured JSON, Groq)
+    profile = await extractProfile(text, profile);
+    renderProfile();
+
+    // 4. Dynamic system prompt
+    const systemPrompt = buildSystemPrompt(LANGUAGE_LABEL[selectedLanguage], lastEmotion, context, profile);
+
+    // 5. Main Groq chat call
+    const reply = await callGroqChat(systemPrompt, history, text);
+    history.push({ role: "assistant", content: reply });
+    messagesCount++;
+
+    hideTyping();
+    renderBotBubble(reply);
+  } catch(err){
+    console.error(err);
+    hideTyping();
+    renderBotBubble(UI_TEXT[selectedLanguage].errorMsg);
+  } finally {
+    renderStats();
+    isSending = false;
+    sendBtn.disabled = false;
+    chatInput.focus();
+  }
+}
+
+sendBtn.addEventListener("click", sendMessage);
+chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
+
+/* ================================================================
+   MOBILE PANEL TOGGLES
+   ================================================================ */
+const leftPanel = el("leftPanel");
+const rightPanel = el("rightPanel");
+const backdrop = el("backdrop");
+
+function closeDrawers(){
+  leftPanel.classList.remove("open");
+  rightPanel.classList.remove("open");
+  backdrop.classList.remove("show");
+}
+el("openLeft").addEventListener("click", () => {
+  leftPanel.classList.add("open");
+  backdrop.classList.add("show");
+});
+el("openRight").addEventListener("click", () => {
+  rightPanel.classList.add("open");
+  backdrop.classList.add("show");
+});
+backdrop.addEventListener("click", closeDrawers);
+
+/* ================================================================
+   INIT
+   ================================================================ */
+function init(){
+  applyTranslations();
+  renderMood("neutral");
+  renderStats();
+  // Welcome message
+  const welcome = {
+    en: "📌 Topic: Welcome\n✅ Answer: Hi! I'm VidyaPath, your AI career guide.\n📚 Details:\n• Ask me about streams, entrance exams, or scholarships\n• I can help in English, Hindi, or Tamil\n• Your profile builds up automatically as we chat\n💡 Tip: Try one of the suggested questions on the left.\n🔗 Next Step: Type your first question below!",
+    hi: "📌 Topic: स्वागत है\n✅ Answer: नमस्ते! मैं VidyaPath हूं, आपका एआई करियर मार्गदर्शक।\n📚 Details:\n• मुझसे स्ट्रीम, प्रवेश परीक्षा या छात्रवृत्ति के बारे में पूछें\n• मैं अंग्रेज़ी, हिंदी और तमिल में मदद कर सकता हूं\n• बातचीत करते ही आपकी प्रोफ़ाइल अपने आप बनेगी\n💡 Tip: बाईं ओर दिए गए सुझाए गए प्रश्नों में से एक आज़माएं।\n🔗 Next Step: नीचे अपना पहला प्रश्न टाइप करें!",
+    ta: "📌 Topic: வரவேற்பு\n✅ Answer: வணக்கம்! நான் VidyaPath, உங்கள் AI தொழில் வழிகாட்டி.\n📚 Details:\n• stream, entrance exam, scholarship பற்றி என்னிடம் கேளுங்கள்\n• நான் English, Hindi, Tamil-இல் உதவ முடியும்\n• பேசும்போது உங்கள் profile தானாக உருவாகும்\n💡 Tip: இடதுபுறம் உள்ள suggested questions-இல் ஒன்றை முயற்சிக்கவும்.\n🔗 Next Step: கீழே உங்கள் முதல் கேள்வியை தட்டச்சு செய்யுங்கள்!"
+  };
+  renderBotBubble(welcome[selectedLanguage]);
+}
+init();
+</script>
+</body>
+</html>
